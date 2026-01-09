@@ -16,6 +16,11 @@ import {
   getUserState,
   clearUserState,
 } from './utils.js';
+import {
+  upsertUser,
+  incrementUserRequests,
+  saveRequest,
+} from './database.js';
 
 // Initialize bot with improved polling configuration
 const bot = new TelegramBot(config.telegramToken, {
@@ -49,6 +54,12 @@ const STATE = {
 
 bot.onText(/\/start/, async (msg) => {
   const chatId = msg.chat.id;
+  const username = msg.from.username || null;
+  const firstName = msg.from.first_name || 'User';
+
+  // Сохраняем или обновляем пользователя в БД
+  upsertUser(chatId, username, firstName);
+
   clearUserState(chatId);
 
   await bot.sendMessage(chatId, WELCOME_MESSAGE, {
@@ -153,6 +164,11 @@ bot.on('photo', async (msg) => {
       reply_markup: afterVerdictKeyboard,
     });
 
+    console.log(`[Photo] Сохранение в базу данных...`);
+    // Save to database
+    saveRequest(chatId, 'photo', 'Screenshot', verdict);
+    incrementUserRequests(chatId);
+
     console.log(`[Photo] Обработка завершена успешно`);
     // Clear state
     clearUserState(chatId);
@@ -207,6 +223,11 @@ bot.on('message', async (msg) => {
       parse_mode: 'Markdown',
       reply_markup: afterVerdictKeyboard,
     });
+
+    // Save to database
+    const preview = text.length > 100 ? text.substring(0, 100) + '...' : text;
+    saveRequest(chatId, 'text', preview, verdict);
+    incrementUserRequests(chatId);
 
     console.log(`[Text] Обработка завершена успешно`);
     // Clear state

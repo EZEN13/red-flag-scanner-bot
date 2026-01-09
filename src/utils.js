@@ -1,4 +1,9 @@
 import { PROCESSING_MESSAGES } from './messages.js';
+import {
+  setUserState as dbSetUserState,
+  getUserState as dbGetUserState,
+  clearUserState as dbClearUserState,
+} from './database.js';
 
 /**
  * Simulate processing with animated status messages
@@ -41,18 +46,16 @@ export function sleep(ms) {
 }
 
 /**
- * User state management (simple in-memory storage)
+ * User state management (now using SQLite database)
  */
-const userStates = new Map();
-
 export function setUserState(userId, state) {
-  userStates.set(userId, state);
+  dbSetUserState(userId, state);
 }
 
 export function getUserState(userId) {
-  return userStates.get(userId) || null;
+  return dbGetUserState(userId);
 }
 
 export function clearUserState(userId) {
-  userStates.delete(userId);
+  dbClearUserState(userId);
 }

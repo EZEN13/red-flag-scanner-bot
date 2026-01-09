@@ -2,3 +2,9 @@ node_modules/
 .env
 .DS_Store
 *.log
+
+# SQLite database
+data/
+*.db
+*.db-shm
+*.db-wal
